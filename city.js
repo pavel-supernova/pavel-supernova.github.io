@@ -28,8 +28,9 @@ function box(x,y,w,h,col,seed,t,lit){const d=w*.5;
 function label(x,y,lines,col,w,on){ctx.save();ctx.font='bold '+(W<600?10:12)+'px ui-monospace,Menlo,monospace';const lh=W<600?14:16,h=lines.length*lh+10;
  ctx.fillStyle=on?'rgba(30,20,80,.95)':'rgba(10,6,40,.9)';ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=on?18:8;ctx.lineWidth=on?2:1.2;rr(x-w/2,y-h,w,h,5);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
  ctx.textAlign='center';lines.forEach((l,i)=>{ctx.fillStyle=l.c||'#e9e4ff';ctx.fillText(l.t,x,y-h+6+lh*(i+1)-4)});ctx.restore();return{x:x-w/2,y:y-h,w,h}}
-function draw(now){const t=now-T0;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);sky(t);hits=[];
- const D=window.S&&S.D;const cx=W/2,cy=H*.6,rx=W*(W<600?.33:.36),ry=H*(W<600?.23:.2);
+function draw(now){try{drawI(now)}catch(e){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0a0535';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#e9e4ff';ctx.font='14px monospace';ctx.fillText('City view failed: '+e.message+'. Bot cards below still work.',12,30);console.error(e);setTimeout(()=>requestAnimationFrame(draw),3000)}}
+function drawI(now){const t=now-T0;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);sky(t);hits=[];
+ const D=(typeof S!=='undefined')&&S.D;const cx=W/2,cy=H*.6,rx=W*(W<600?.33:.36),ry=H*(W<600?.23:.2);
  ring(cx,cy,rx*1.12,ry*1.18,'#6a7bff',.5,2);ring(cx,cy,rx*.62,ry*.62,'#3d4fe0',.4,1.5);
  if(!D){ctx.fillStyle='#8e84b5';ctx.textAlign='center';ctx.font='14px monospace';ctx.fillText('loading bots...',cx,cy);requestAnimationFrame(draw);return}
  const bots=[...D.bots].sort((a,b)=>b.ret-a.ret);const n=bots.length;

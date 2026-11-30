@@ -2,7 +2,7 @@
 const el=document.getElementById('pnl');if(!el)return;
 const m=n=>(n>=0?'+':'-')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const p=n=>(n>=0?'+':'')+n.toFixed(2)+'%';const c=n=>n>=0?'up':'dn';
-function render(){const D=window.S&&S.D;if(!D)return;
+function render(){const D=(typeof S!=='undefined')&&S.D;if(!D)return;
  const B=D.bots;let live=0,gp=0,gl=0,rep=0,repn=0,w=0,l=0;
  const rows=B.map(b=>{const lv=b.final-10000;live+=lv;let g=0,ls=0;(b.trades||[]).forEach(t=>{if(t.pnl>=0){g+=t.pnl;w++}else{ls+=t.pnl;l++}});gp+=g;gl+=ls;
   const rc=b.replay_curve||[];const has=rc.length>1;const rp=has?rc[rc.length-1][1]-10000:null;if(has){rep+=rp;repn++}
