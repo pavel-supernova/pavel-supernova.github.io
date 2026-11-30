@@ -18,5 +18,5 @@ function render(){const D=(typeof S!=='undefined')&&S.D;if(!D)return;
   +`<tr><td><b>TOTAL</b></td><td class="${c(live)}"><b>${m(live)}</b></td><td class="${c(live)}"><b>${p(live/700)}</b></td><td class="up">${m(gp)}</td><td class="dn">${m(gl)}</td><td class="${c(rep)}">${m(rep)}</td><td></td></tr></table></div>`;
  h+=`<div class="note">Live = fake-money results since the live start this afternoon, including open positions at current prices. Profit and Loss columns are closed trades only. Replay = the same rules run on past prices before going live (a test, not live trading). Each bot started with $10,000. Percentages are on that $10,000.</div>`;
  el.innerHTML=h}
-setInterval(render,2000);render();
+setInterval(render,1000);render();
 })();

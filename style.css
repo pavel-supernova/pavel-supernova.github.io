@@ -28,3 +28,4 @@ footer{text-align:center;color:var(--mu);font-size:11px;padding:20px}
 #cityw{border:1px solid var(--ln);overflow:hidden;background:#0a0535}#city{display:block}
 .pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}.pt{background:#0c0620;border:1px solid var(--ln);padding:10px}.pt small{display:block;color:var(--mu);font-size:10px;letter-spacing:1px}.pt b{display:block;font-size:20px;margin:4px 0}.pt span{color:var(--mu);font-size:11px}
 @media(max-width:700px){.pgrid{grid-template-columns:1fr 1fr}.pt b{font-size:17px}}
+.lv{color:#4dff9a;font-size:10px;letter-spacing:1px;border:1px solid #4dff9a;padding:0 4px;margin-right:4px}

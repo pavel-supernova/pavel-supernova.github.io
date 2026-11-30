@@ -48,25 +48,25 @@ function renderFlow(){const el=$('#flow');el.innerHTML=Object.entries(NODES).map
  if(n=='score')h='Ranking by return since the live start. Before that the page shows a replay on past prices, labelled as such.';
  $('#nodeinfo').innerHTML=h||'';}
 /* ---- markets ---- */
-async function getPx(){for(const c of COINS){try{const r=await fetch(`https://api.exchange.coinbase.com/products/${c}/ticker`);const j=await r.json();const st=await (await fetch(`https://api.exchange.coinbase.com/products/${c}/stats`)).json();S.px[c]={p:+j.price,o:+st.open}}catch(e){}}renderMarkets()}
+async function getPx(){for(const c of COINS){try{const r=await fetch(`https://api.exchange.coinbase.com/products/${c}/ticker`);const j=await r.json();const st=await (await fetch(`https://api.exchange.coinbase.com/products/${c}/stats`)).json();S.px[c]={p:+j.price,o:+st.open}}catch(e){}}applyTick();renderMarkets();tickDom()}
 async function getCand(){const c=S.coin,tf=S.tf;try{const r=await fetch(`https://api.exchange.coinbase.com/products/${c}/candles?granularity=${TF[tf]}`);const j=await r.json();if(Array.isArray(j)){j.sort((a,b)=>a[0]-b[0]);S.cand[c+tf]=j}}catch(e){}renderMarkets()}
-function renderMarkets(){tabs($('#coins'),COINS.map(short),short(S.coin),v=>{S.coin=v+'-USD';getCand();renderMarkets()});tabs($('#tfs'),Object.keys(TF),S.tf,v=>{S.tf=v;getCand();renderMarkets()});
+function renderMarkets(){const _k=S.coin+S.tf;if(S._tk!==_k){S._tk=_k;tabs($('#coins'),COINS.map(short),short(S.coin),v=>{S.coin=v+'-USD';getCand();renderMarkets()});tabs($('#tfs'),Object.keys(TF),S.tf,v=>{S.tf=v;getCand();renderMarkets()})}
  const c=S.coin,p=S.px[c],cd=S.cand[c+S.tf]||[];const last=p?p.p:(cd.length?cd.at(-1)[4]:(S.D?S.D.scout.find(s=>s.pair==c)?.price:0));const chg=p&&p.o?(last/p.o-1)*100:(S.D?S.D.scout.find(s=>s.pair==c)?.chg24h:0);
  $('#mhead').innerHTML=`<span class="mu">${short(c)}/USD</span> <span class="big">$${f$(last)}</span> <span class="${cl(chg)}">${pc(chg||0)} 24h</span>`;
- const pts=cd.map(x=>[x[0],x[4]]);const mk=[],hl=[];
+ const pts=cd.map(x=>[x[0],x[4]]);if(p&&pts.length)pts.push([Math.floor(Date.now()/1000),p.p]);const mk=[],hl=[];
  bots().forEach(b=>{(b.trades||[]).filter(t=>t.pair==c).forEach(t=>mk.push({t:t.t,y:t.out,c:COL[b.name],win:t.pnl>0,tip:`${b.name}: ${t.pnl>0?'win':'loss'} ${t.pnl>0?'+':''}$${t.pnl}`}));
   if(b.openpos&&b.openpos.pair==c){hl.push({y:b.openpos.entry,c:COL[b.name],l:b.name+' entry'},{y:b.openpos.stop,c:'#ff4d6a',l:'stop'},{y:b.openpos.tp,c:'#4dff9a',l:'target'})}});
  chart($('#mchart'),[{pts,c:'#00e5ff'}],{area:1,mk,hl:hl.length&&pts.length?hl:[]});
  $('#mnote').textContent='Dots are closed bot trades (green win, red loss, ring color = bot). Dashed lines are the open positions on this coin. Prices from Coinbase, refreshed every few seconds.'}
 /* ---- bots ---- */
 function renderBots(){if(!S.D)return;const g=$('#botgrid');const ranked=[...bots()].sort((a,b)=>b.ret-a.ret);
- g.innerHTML=ranked.map((b,i)=>`<div class="bot ${S.bot==b.name?'on':''}" style="--col:${COL[b.name]}" data-n="${b.name}"><small>#${i+1}</small><h3>${b.name}</h3><div class="r ${cl(b.ret)}">${pc(b.ret)}</div><small>${botState(b)}</small><small>${b.ntrades} trades · ${b.winrate}% won</small></div>`).join('');
+ g.innerHTML=ranked.map((b,i)=>`<div class="bot ${S.bot==b.name?'on':''}" style="--col:${COL[b.name]}" data-n="${b.name}"><small>#${i+1}</small><h3>${b.name}</h3><div class="r ${cl(b.ret)}" data-r="${b.name}">${pc(b.ret)}</div><small>${botState(b)}</small><small>${b.ntrades} trades · ${b.winrate}% won</small></div>`).join('');
  g.querySelectorAll('.bot').forEach(e=>e.onclick=()=>{S.bot=e.dataset.n;renderBots();$('#botdetail').scrollIntoView({behavior:'smooth',block:'nearest'})});
  if(!S.bot)S.bot=ranked[0].name;const b=bots().find(x=>x.name==S.bot);const col=COL[b.name];
  const op=b.openpos;const ap=(S.D.alpaca.bots||{})[b.name];
  const curve=(b.curve||[]).map(p=>[p[0],p[1]]);
  let h=`<h3 style="margin:0 0 4px;color:${col}">${b.name}</h3><div class="note" style="margin:0 0 10px">${RULES[b.name]||b.desc}</div>
- <div class="kv"><div><small>Return since live start</small><b class="${cl(b.ret)}">${pc(b.ret)}</b></div><div><small>Value</small><b>$${f$(b.final)}</b></div><div><small>Trades</small><b>${b.ntrades}</b></div><div><small>Win rate</small><b>${b.winrate}%</b></div><div><small>Now</small><b>${botState(b)}</b></div></div>`;
+ <div class="kv"><div><small>Return since live start</small><b id="dret" class="${cl(b.ret)}">${pc(b.ret)}</b></div><div><small>Value</small><b id="dval">$${f$(b.final)}</b></div><div><small>Trades</small><b>${b.ntrades}</b></div><div><small>Win rate</small><b>${b.winrate}%</b></div><div><small>Now</small><b>${botState(b)}</b></div></div>`;
  if(op)h+=`<div class="note">Open (arena sim): ${short(op.pair)} entry $${f$(op.entry)} · stop $${f$(op.stop)} · target $${f$(op.tp)} · bar ${op.age}/${op.maxbars}</div>`;
  if(ap)h+=`<div class="note">Open on Alpaca paper: ${short(ap.p)} qty ${ap.qty} · entry $${f$(ap.ep)} · stop $${f$(ap.stop)} · target $${f$(ap.tp)}</div>`;
  h+=`<div class="chart" id="bchart" style="height:220px;margin-top:10px"></div><div class="note">Value of the bot's $10,000 since the live start (simulated fills with fees and slippage).</div>`;
@@ -76,9 +76,9 @@ function renderBots(){if(!S.D)return;const g=$('#botgrid');const ranked=[...bots
 /* ---- alpaca ---- */
 function renderAcct(){const a=S.D&&S.D.alpaca;if(!a)return;if(a.error||!a.account){$('#acctbox').innerHTML='<div class="note">Account feed unavailable right now.</div>';return}
  const eq=+a.account.equity,le=+a.account.last_equity,d=eq-le;
- let h=`<div class="kv"><div><small>Equity</small><b>$${f$(eq)}</b></div><div><small>Cash</small><b>$${f$(a.account.cash)}</b></div><div><small>Since prior close</small><b class="${cl(d)}">${d>=0?'+':''}$${f$(d)}</b></div><div><small>Account</small><b>${a.account.number} paper</b></div></div><div class="chart" id="achart" style="height:200px"></div><div class="note">Account value today, 5-minute points. Fees on crypto fills make a fresh account start a little under $100,000.</div>`;
+ let h=`<div class="kv"><div><small>Equity <span class="lv">LIVE</span></small><b id="aeq">$${f$(eq)}</b></div><div><small>Cash</small><b>$${f$(a.account.cash)}</b></div><div><small>Since prior close</small><b id="adel" class="${cl(d)}">${d>=0?'+':''}$${f$(d)}</b></div><div><small>Account</small><b>${a.account.number} paper</b></div></div><div class="chart" id="achart" style="height:200px"></div><div class="note">Account value today, 5-minute points. Fees on crypto fills make a fresh account start a little under $100,000.</div>`;
  h+='<h3 class="mu" style="font-size:12px;margin:14px 0 4px">OPEN POSITIONS</h3>';
- h+=a.positions&&a.positions.length?`<div class="tw"><table><tr><th>Coin</th><th>Qty</th><th>Entry</th><th>Now</th><th>Value</th><th>P/L</th></tr>${a.positions.map(p=>`<tr><td>${short(p.symbol)}</td><td>${(+p.qty).toFixed(5)}</td><td>$${f$(p.avg_entry_price)}</td><td>$${f$(p.current_price)}</td><td>$${f$(p.market_value)}</td><td class="${cl(+p.unrealized_pl)}">${(+p.unrealized_pl>=0?'+':'')}$${f$(p.unrealized_pl)} (${pc(p.unrealized_plpc*100)})</td></tr>`).join('')}</table></div>`:'<div class="note">No open positions.</div>';
+ h+=a.positions&&a.positions.length?`<div class="tw"><table><tr><th>Coin</th><th>Qty</th><th>Entry</th><th>Now</th><th>Value</th><th>P/L</th></tr>${a.positions.map(p=>`<tr data-sym="${p.symbol}"><td>${short(p.symbol)}</td><td>${(+p.qty).toFixed(5)}</td><td>$${f$(p.avg_entry_price)}</td><td class="pn">$${f$(p.current_price)}</td><td class="pv">$${f$(p.market_value)}</td><td class="pl ${cl(+p.unrealized_pl)}">${(+p.unrealized_pl>=0?'+':'')}$${f$(p.unrealized_pl)} (${pc(p.unrealized_plpc*100)})</td></tr>`).join('')}</table></div>`:'<div class="note">No open positions.</div>';
  h+='<h3 class="mu" style="font-size:12px;margin:14px 0 4px">RECENT ORDERS</h3>';
  h+=a.orders&&a.orders.length?`<div class="tw"><table><tr><th>Time</th><th>Bot</th><th>Side</th><th>Coin</th><th>Qty</th><th>Price</th><th>Status</th></tr>${a.orders.map(o=>`<tr><td>${o.t?tm(Date.parse(o.t)/1000):''}</td><td>${o.bot}</td><td class="${o.side=='buy'?'up':'dn'}">${o.side}</td><td>${short(o.symbol)}</td><td>${o.qty||''}</td><td>${o.price?'$'+f$(o.price):''}</td><td>${o.status}</td></tr>`).join('')}</table></div>`:'<div class="note">No orders yet.</div>';
  $('#acctbox').innerHTML=h;chart($('#achart'),[{pts:a.history||[],c:'#4dff9a'}],{area:1,fmt:v=>'$'+f$(v,0)})}
@@ -94,7 +94,27 @@ function renderPerf(){if(!S.D)return;tabs($('#wins'),WIN.map(w=>w[0]),S.win,v=>{
  const names=[...bots().map(b=>b.name),'TOTAL'];$('#plegend').innerHTML=names.map(n=>`<span class="chip ${S.off.has(n)?'off':''}" style="--col:${n=='TOTAL'?'#fff':COL[n]}" data-n="${n}">${n}${n=='TOTAL'&&tot.length?' '+pc(tot.at(-1)[1]):''}</span>`).join('');
  $('#plegend').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{S.off.has(c.dataset.n)?S.off.delete(c.dataset.n):S.off.add(c.dataset.n);renderPerf()})}
 function renderHonest(){$('#honesttxt').innerHTML='So far no bot has shown a reliable edge. Hourly crypto rules lose to trading fees, daily ETF rules did not beat buy-and-hold in walk-forward tests, and the Instagram-style 4h/30m/5m setup lost money across 120 days of 5-minute data. Core+Sleeve (80/20) looked best, but that test ran during a crypto rally. The Alpaca account is paper money, so wins and losses here are practice. Real money is a separate decision that needs your explicit yes, an amount and a loss limit.'}
-function updLabel(){if(!S.D)return;const a=S.D.alpaca&&S.D.alpaca.account;$('#upd').textContent='bots updated '+tm(S.D.ts)+(a?' · Alpaca equity $'+f$(a.equity):'')}
-async function load(){try{const r=await fetch('data.json?'+Date.now());S.D=await r.json();}catch(e){return}
+function updLabel(){if(!S.D)return;const live=S.tick&&Date.now()-S.tick<15000;const age=Math.max(0,Math.round((Date.now()/1000-S.D.ts)/60));const a=S.D.alpaca&&S.D.alpaca.account;
+ $('#upd').innerHTML=`<span class="lv">${live?'LIVE':'prices polling'}</span> equity ${a?'$'+f$(a.equity):''} · bot cycle synced ${age} min ago`}
+async function load(){try{const r=await fetch('data.json?'+Date.now());S.D=await r.json();S.synced=Date.now();}catch(e){return}
+ baseline();applyTick();
  updLabel();renderFlow();renderBots();renderAcct();renderPerf();renderMarkets();renderHonest()}
-load();getPx();getCand();setInterval(load,60000);setInterval(getPx,6000);setInterval(getCand,30000);
+load();getPx();getCand();setInterval(load,30000);setInterval(()=>{if(!S.tick||Date.now()-S.tick>15000)getPx()},6000);setInterval(getCand,30000);
+
+/* ---- live ticking ---- */
+const PAIRSYM={BTCUSD:'BTC-USD',ETHUSD:'ETH-USD',SOLUSD:'SOL-USD'};
+function baseline(){const D=S.D;if(!D)return;D.bots.forEach(b=>{b.f0=b.final});const a=D.alpaca;if(a&&a.account){a.eq0=+a.account.equity;(a.positions||[]).forEach(p=>{p.mv0=+p.market_value;p.pr0=+p.current_price})}}
+function applyTick(){const D=S.D;if(!D)return;const px0=D.px0||{};
+ D.bots.forEach(b=>{let adj=0;const o=b.openpos;if(o&&S.px[o.pair]&&px0[o.pair])adj=o.qty*(S.px[o.pair].p-px0[o.pair]);b.final=b.f0+adj;b.ret=(b.final/10000-1)*100;b.live=!!(o&&S.px[o.pair])});
+ const a=D.alpaca;if(a&&a.account&&a.eq0!=null){let dv=0;(a.positions||[]).forEach(p=>{const pr=PAIRSYM[p.symbol];if(pr&&S.px[pr]){const np=S.px[pr].p,mv=+p.qty*np;dv+=mv-p.mv0;p.current_price=np;p.market_value=mv;p.unrealized_pl=mv-(+p.qty)*(+p.avg_entry_price);p.unrealized_plpc=p.unrealized_pl/((+p.qty)*(+p.avg_entry_price))}});a.account.equity=a.eq0+dv}}
+function tickDom(){if(!S.D)return;
+ document.querySelectorAll('[data-r]').forEach(e=>{const b=bots().find(x=>x.name==e.dataset.r);if(b){e.textContent=pc(b.ret);e.className='r '+cl(b.ret)}});
+ const b=bots().find(x=>x.name==S.bot);const dr=$('#dret');if(b&&dr){dr.textContent=pc(b.ret);dr.className=cl(b.ret);$('#dval').textContent='$'+f$(b.final)}
+ const a=S.D.alpaca;if(a&&a.account&&$('#aeq')){$('#aeq').textContent='$'+f$(a.account.equity);const d=+a.account.equity-(+a.account.last_equity);const ad=$('#adel');ad.textContent=(d>=0?'+':'')+'$'+f$(d);ad.className=cl(d);
+  (a.positions||[]).forEach(p=>{const tr=document.querySelector(`tr[data-sym="${p.symbol}"]`);if(tr){tr.querySelector('.pn').textContent='$'+f$(p.current_price);tr.querySelector('.pv').textContent='$'+f$(p.market_value);const pl=tr.querySelector('.pl');pl.textContent=((+p.unrealized_pl>=0)?'+':'')+'$'+f$(p.unrealized_pl)+' ('+pc(p.unrealized_plpc*100)+')';pl.className='pl '+cl(+p.unrealized_pl)}})}
+ updLabel()}
+let dirty=false;function startWS(){try{const ws=new WebSocket('wss://ws-feed.exchange.coinbase.com');ws.onopen=()=>ws.send(JSON.stringify({type:'subscribe',product_ids:COINS,channels:['ticker']}));
+ ws.onmessage=m=>{try{const j=JSON.parse(m.data);if(j.type==='ticker'&&j.price){const c=j.product_id,o=S.px[c]||{};S.px[c]={p:+j.price,o:j.open_24h?+j.open_24h:o.o};S.tick=Date.now();dirty=true}}catch(e){}};
+ ws.onclose=()=>setTimeout(startWS,3000);ws.onerror=()=>{try{ws.close()}catch(e){}}}catch(e){}}
+setInterval(()=>{if(dirty){dirty=false;applyTick();renderMarkets();tickDom()}else updLabel()},1000);
+startWS();
