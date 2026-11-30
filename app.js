@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-const COL={'Scalper':'#ff3df2','Day Trader':'#00e5ff','Breakout Hunter':'#ffe14d','Dip Buyer':'#4dff9a','Swing Trader':'#ff8a3d','Ensemble':'#ffffff','Core+Sleeve':'#a8ff00'};
+var COL={'Scalper':'#ff3df2','Day Trader':'#00e5ff','Breakout Hunter':'#ffe14d','Dip Buyer':'#4dff9a','Swing Trader':'#ff8a3d','Ensemble':'#ffffff','Core+Sleeve':'#a8ff00'};
 const RULES={'Scalper':'5-minute bars. Buys extreme dips (RSI under 12) while the trend is up. Stop 1%, target 1.2%, exits after 12 bars.',
 'Day Trader':'1-hour bars. Buys when the fast average crosses above the slow one in an uptrend. Stop 2%, target 4%, closes within a day.',
 'Breakout Hunter':'1-hour bars. Buys a new 24-hour high. Stop 2%, target 5%.',
@@ -9,7 +9,7 @@ const RULES={'Scalper':'5-minute bars. Buys extreme dips (RSI under 12) while th
 'Core+Sleeve':'Candidate, not proven. 80% core hold plus a 20% trend sleeve. Looked best in a backtest, but that window was a crypto bull run, so treat it with care. Simulated only.'};
 const COINS=['BTC-USD','ETH-USD','SOL-USD'];const TF={'5M':300,'1H':3600,'1D':86400};
 const WIN=[['DAY',86400],['WEEK',604800],['MONTH',2592000],['ALL',0]];
-const S={D:null,px:{},coin:'BTC-USD',tf:'1H',cand:{},bot:null,win:'WEEK',off:new Set(),node:'markets'};
+var S={D:null,px:{},coin:'BTC-USD',tf:'1H',cand:{},bot:null,win:'WEEK',off:new Set(),node:'markets'};
 const f$=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pc=n=>(n>=0?'+':'')+Number(n).toFixed(2)+'%';const cl=n=>n>=0?'up':'dn';
 const tm=t=>new Date(t*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
