@@ -59,8 +59,8 @@ function drawI(now){const t=now-T0;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRe
   const g=ctx.createRadialGradient(cx,cy-14*k,4,cx,cy-14*k,44*k);g.addColorStop(0,'#fff');g.addColorStop(.5,'#ffd9a0');g.addColorStop(1,'rgba(255,138,61,.1)');
   ctx.save();ctx.shadowColor='#ffd166';ctx.shadowBlur=30;ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,34*k,34*k*.45,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(cx,cy,34*k,Math.PI,0);ctx.fill();ctx.restore();
   for(let i=-3;i<=3;i++){ctx.fillStyle='#b45a3c';ctx.fillRect(cx+i*10*k-2,cy-2,4,13*k)}
-  const lines=[{t:'THE VAULT',c:'#ffd166'},{t:sgn(total),c:total>=0?'#4dff9a':'#ff4d6a'},{t:'Alpaca closed trades, v1',c:'#8e84b5'}];
-  const r=label(cx,W<600?H-14:cy-52*k,W<600?[lines[0],lines[1]]:lines,'#ffd166',W<600?112:158,hov=='vault');hits.push({r,k:'vault'})};
+  const lines=[{t:'THE VAULT',c:'#ffd166'},{t:sgn(total)+' Alpaca closed',c:total>=0?'#4dff9a':'#ff4d6a'}];
+  const r=label(cx,H-14,lines,'#ffd166',W<600?124:158,hov=='vault');hits.push({r,k:'vault'})};
  let vdone=false;
  pos.forEach(p=>{if(!vdone&&p.y>cy){vault();vdone=true}
   const b=p.b,col=COL[b.name],pnl=(S.D&&S.D.alpaca&&S.D.alpaca.real&&S.D.alpaca.real.bybot&&S.D.alpaca.real.bybot[b.name]?S.D.alpaca.real.bybot[b.name].net:0);const w=(W<600?20:28)*(b.name=='Core+Sleeve'||b.name=='Ensemble'?.9:1)+(p.i==0?4:0);

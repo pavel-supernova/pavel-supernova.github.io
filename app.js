@@ -37,13 +37,13 @@ function at(c,t){let v=null;for(const p of c){if(p[0]<=t)v=p[1];else break}retur
 function posOf(b){const a=S.D.alpaca.bots&&S.D.alpaca.bots[b.name];return b.openpos||null}
 function botState(b){if(b.openpos)return 'HOLDING '+short(b.openpos.pair);if(typeof b.open==='string'&&b.open)return b.open;return 'SCANNING'}
 /* ---- ecosystem flow ---- */
-const NODES={markets:['MARKETS','BTC · ETH · SOL prices, live'],scout:['SCOUT','Reads trend and RSI for each coin'],bots:['8 BOTS','Fast, hourly and daily squads'],risk:['RISK OFFICER','One position per bot, capped size'],exec:['EXECUTION','Alpaca paper orders'],score:['SCOREBOARD','Who is winning, honestly']};
+const NODES={markets:['MARKETS','BTC · ETH · SOL prices, live'],scout:['SCOUT','Reads trend and RSI for each coin'],bots:['11 BOTS','6 crypto, 5 stock/ETF'],risk:['RISK OFFICER','One position per bot, capped size'],exec:['EXECUTION','Alpaca paper orders'],score:['SCOREBOARD','Who is winning, honestly']};
 function renderFlow(){const el=$('#flow');el.innerHTML=Object.entries(NODES).map(([k,v])=>`<div class="node ${S.node==k?'on':''}" data-k="${k}"><b>${v[0]}</b><span>${v[1]}</span></div>`).join('');
  el.querySelectorAll('.node').forEach(n=>n.onclick=()=>{S.node=n.dataset.k;renderFlow();const t={markets:'#markets',scout:'#markets',bots:'#bots',risk:'#eco',exec:'#acct',score:'#perf'}[S.node];if(S.node!='risk')document.querySelector(t).scrollIntoView({behavior:'smooth'})});
  const D=S.D,n=S.node;let h='';
  if(n=='markets')h='Prices come straight from Coinbase every few seconds. Tap a coin below to see the live chart.';
  if(n=='scout'&&D)h=D.scout.map(s=>`<b>${short(s.pair)}</b>: ${f$(s.price)} · 24h ${pc(s.chg24h)} · RSI ${s.rsi} · trend ${s.trend}`).join('<br>');
- if(n=='bots')h='Seven bots, each with $10,000 of fake cash. Five trade crypto on their own timeframe. Two (Ensemble, Core+Sleeve) are daily candidates that have not had a full day yet.';
+ if(n=='bots')h='Eleven bots: six crypto (v1) and five stock/ETF (v2), all in one shared Alpaca paper account. Crypto bots place $2,500 paper orders. Each stock bot manages a $10,000 paper budget. Results shown on the page come from Alpaca fills, not the old simulation.';
  if(n=='risk')h='Hard rules: one open position per bot, at most 25% of the bot\'s cash per trade, every trade has a stop and a target, a bot halts after a 15% drawdown. Live orders are capped at $2,500 and limited to BTC, ETH and SOL. A kill switch stops all ordering.';
  if(n=='exec'&&D&&D.alpaca.account)h=`Orders go to Alpaca\'s paper account ${D.alpaca.account.number}: equity $${f$(D.alpaca.account.equity)}. The code refuses any non-paper endpoint.`;
  if(n=='score')h='Ranking by return since the live start. Before that the page shows a replay on past prices, labelled as such.';
