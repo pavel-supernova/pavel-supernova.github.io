@@ -1,9 +1,10 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supernova</title><link rel="stylesheet" href="style.css?v=1796020735"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supernova</title><link rel="stylesheet" href="style.css?v=1796020977"></head><body>
 <header class="top"><div class="brand"><span class="logo">SUPERNOVA</span><span class="pill paper">PAPER ONLY · NO REAL MONEY</span></div>
 <div class="stat"><span class="dot"></span><span id="upd">loading</span></div></header>
 <nav id="vers"><button data-v="v1" class="on">SUPERNOVA V1 <small>crypto</small></button><button data-v="v2">SUPERNOVA V2 <small>stocks</small></button></nav>
 <main>
-<section id="pnlsec"><h2>// PROFIT AND LOSS TO DATE <small>fake money</small></h2><div class="panel" id="pnl"></div></section>
+<section id="realsec"><h2>// REAL ALPACA PAPER ACCOUNT <small>the main number · fake money, real market orders</small></h2><div class="panel" id="real"></div></section>
+<section id="pnlsec"><h2>// SIMULATION BY BOT <small>practice ledger, not the Alpaca balance</small></h2><div class="panel" id="pnl"></div></section>
 <section id="cityhome"><h2>// SUPERNOVA CITY <small>each tower is a bot · tap one to open it</small></h2><div id="cityw"><canvas id="city" aria-label="City of bots: tap a tower"></canvas></div><div class="note">Numbers tick live with Coinbase prices (open positions marked every second). Bot decisions, trades and Alpaca orders sync every 5 minutes; the two daily bots (Ensemble, Core+Sleeve) move when markets close. Tower height follows return since the live start. Labels show real fake-money profit or loss on each bot's $10,000. A beam on top means the bot holds a position right now.</div></section>
 <section id="v2note" class="only2" style="display:none"><h2>// V2 STOCK DESK <small>how it works</small></h2><div class="panel note">Supernova v2 trades US ETFs (SPY, QQQ, sector funds, bonds, gold) with fake money on the same Alpaca paper account, from daily bars. Orders go in once per trading day while the market is open (first ones Monday about 6:30am PT). Each bot has its own $10,000 budget and its own P/L, kept separate from v1. Stock values are not tick-live: they update on the bot cycle and move at the close.<br><b>Honest test result:</b> rules were picked on 2010-2019 and checked on 2020-now. None of the three new bots beat just holding SPY (SPY about 14% a year in that window). The trend and rotation bots had smaller drops, the dip bot barely made money. They are experiments, not proven.</div></section>
 <section id="eco"><h2>// THE ECOSYSTEM <small>tap any block</small></h2><div id="flow"></div><div id="nodeinfo" class="panel"></div></section>
@@ -27,4 +28,4 @@ Even with no fees the Scalper still loses on past data. Fees make it worse, but 
 <br><b>Caveats:</b> spreads are one snapshot and wider in fast markets. Backtests assume stops and targets fill at their price. Binance.US spreads and slippage may differ. Past data does not predict future results.</div></section>
 <section id="honest"><h2>// THE HONEST PART</h2><div class="panel note" id="honesttxt"></div></section>
 </main><footer>Fake money only. Not financial advice. Results before the live start are a replay on past prices.</footer>
-<script src="app.js?v=1796020735"></script><script src="city.js?v=1796020735"></script><script src="pnl.js?v=1796020735"></script></body></html>
+<script src="app.js?v=1796020977"></script><script src="city.js?v=1796020977"></script><script src="pnl.js?v=1796020977"></script></body></html>
