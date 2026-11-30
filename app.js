@@ -1,9 +1,10 @@
 const $=s=>document.querySelector(s);
-var COL={'Scalper':'#ff3df2','Day Trader':'#00e5ff','Breakout Hunter':'#ffe14d','Dip Buyer':'#4dff9a','Swing Trader':'#ff8a3d','Ensemble':'#f4f1e6','Core+Sleeve':'#e6c35c','Trend Rider':'#2ecc71','Momentum Rotator':'#c98b3c','Dip Catcher':'#6ee7b7'};
+var COL={'LINK Dip':'#7aa2ff','Scalper':'#ff3df2','Day Trader':'#00e5ff','Breakout Hunter':'#ffe14d','Dip Buyer':'#4dff9a','Swing Trader':'#ff8a3d','Ensemble':'#f4f1e6','Core+Sleeve':'#e6c35c','Trend Rider':'#2ecc71','Momentum Rotator':'#c98b3c','Dip Catcher':'#6ee7b7'};
 const RULES={'Scalper':'5-minute bars. Buys extreme dips (RSI under 12) while the trend is up. Stop 1%, target 1.2%, exits after 12 bars.',
 'Day Trader':'1-hour bars. Buys when the fast average crosses above the slow one in an uptrend. Stop 2%, target 4%, closes within a day.',
 'Breakout Hunter':'1-hour bars. Buys a new 24-hour high. Stop 2%, target 5%.',
 'Dip Buyer':'1-hour bars. Buys when price drops under the lower Bollinger band and RSI is below 30. Stop 2.5%, target 3%.',
+'LINK Dip':'EXPERIMENTAL, unproven. Hourly LINK bars. Buys an RSI dip under 30, stop 8%, target 8%, holds up to 72 hours. Picked from past-data tests at real Alpaca fees; one coin, 18 months, so it may be luck.',
 'Swing Trader':'Daily bars. Buys the 20/50 day trend cross and holds up to 30 days. Stop 6%, target 15%.',
 'Ensemble':'Candidate, not proven. Daily bars. 40% ETF breakout, 30% crypto breakout, 30% ETF trend. Trades on the Alpaca paper account during US market hours.',
 'Core+Sleeve':'Candidate, not proven. 80% SPY/QQQ hold plus a 20% crypto breakout sleeve. Looked best in a backtest, but that window was a rally. Trades on the Alpaca paper account.'};
