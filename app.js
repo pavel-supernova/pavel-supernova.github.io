@@ -55,28 +55,30 @@ function renderMarkets(){const _k=S.coin+S.tf;if(S._tk!==_k){S._tk=_k;tabs($('#c
  const c=S.coin,p=S.px[c],cd=S.cand[c+S.tf]||[];const last=p?p.p:(cd.length?cd.at(-1)[4]:(S.D?S.D.scout.find(s=>s.pair==c)?.price:0));const chg=p&&p.o?(last/p.o-1)*100:(S.D?S.D.scout.find(s=>s.pair==c)?.chg24h:0);
  $('#mhead').innerHTML=`<span class="mu">${short(c)}/USD</span> <span class="big">$${f$(last)}</span> <span class="${cl(chg)}">${pc(chg||0)} 24h</span>`;
  const pts=cd.map(x=>[x[0],x[4]]);if(p&&pts.length)pts.push([Math.floor(Date.now()/1000),p.p]);const mk=[],hl=[];
- bots().forEach(b=>{(b.trades||[]).filter(t=>t.pair==c).forEach(t=>mk.push({t:t.t,y:t.out,c:COL[b.name],win:t.pnl>0,tip:`${b.name}: ${t.pnl>0?'win':'loss'} ${t.pnl>0?'+':''}$${t.pnl}`}));
-  if(b.openpos&&b.openpos.pair==c){hl.push({y:b.openpos.entry,c:COL[b.name],l:b.name+' entry'},{y:b.openpos.stop,c:'#ff4d6a',l:'stop'},{y:b.openpos.tp,c:'#4dff9a',l:'target'})}});
+ const sy=c.replace('-','/');((S.D.alpaca.real||{}).trips||[]).filter(t=>t.sym==sy).forEach(t=>{const ts=Math.floor(Date.parse(t.t)/1000);let y=null,bd=1e18;pts.forEach(q=>{const d=Math.abs(q[0]-ts);if(d<bd){bd=d;y=q[1]}});if(y!=null)mk.push({t:ts,y,c:COL[t.bot]||'#ccc',win:t.win,tip:`${t.bot} (Alpaca): ${t.win?'win':'loss'} ${t.net>0?'+':''}$${t.net}`})});
+ const ab=S.D.alpaca.bots||{};Object.keys(ab).forEach(n=>{const q=ab[n];if(q&&q.p==c)hl.push({y:q.ep,c:COL[n],l:n+' entry'},{y:q.stop,c:'#ff4d6a',l:'stop'},{y:q.tp,c:'#4dff9a',l:'target'})});
  chart($('#mchart'),[{pts,c:'#00e5ff'}],{area:1,mk,hl:hl.length&&pts.length?hl:[]});
- $('#mnote').textContent='Dots are closed bot trades (green win, red loss, ring color = bot). Dashed lines are the open positions on this coin. Prices from Coinbase, refreshed every few seconds.'}
+ $('#mnote').textContent='Dots are closed Alpaca paper trades (green win, red loss, ring color = bot). Dashed lines are open Alpaca paper positions on this coin. Prices from Coinbase, refreshed every few seconds.'}
 /* ---- bots ---- */
 const APB=n=>{const r=S.D&&S.D.alpaca&&S.D.alpaca.real;return r&&r.bybot&&r.bybot[n]?r.bybot[n]:null};const msg=n=>(n>=0?'+$':'-$')+Math.abs(n).toFixed(2);
+const astate=b=>{const A_=(S.D&&S.D.alpaca)||{};if((A_.paused||[]).includes(b.name))return 'PAUSED, flat on Alpaca';const p=(A_.bots||{})[b.name];if(p)return 'HOLDING '+short(p.p);const hd=(A_.hold||{})[b.name];if(hd&&Object.keys(hd).length)return 'HOLDING '+Object.keys(hd).map(short).join(', ');if(b.group=='v2')return 'AWAITING FIRST MARKET-OPEN ORDER';return 'FLAT, waiting for a signal'};
+const aholding=b=>{const A_=(S.D&&S.D.alpaca)||{};const p=(A_.bots||{})[b.name];return p?p.p:null};
 function renderBots(){if(!S.D)return;const g=$('#botgrid');const ranked=[...bots()].sort((a,b)=>((APB(b.name)||{net:0}).net-(APB(a.name)||{net:0}).net)||(b.ret-a.ret));
- g.innerHTML=ranked.map((b,i)=>`<div class="bot ${S.bot==b.name?'on':''}" style="--col:${COL[b.name]}" data-n="${b.name}"><small>#${i+1}</small><h3>${b.name}</h3>${(()=>{const x=APB(b.name);return x?`<div class="r ${cl(x.net)}">${msg(x.net)}</div><small>Alpaca: ${x.n} closed · ${x.w} won</small>`:`<div class="r" style="font-size:15px;opacity:.7">no Alpaca orders yet</div><small>Alpaca: 0 trades</small>`})()}<small>${botState(b)}</small><small style="opacity:.55">simulation: ${pc(b.ret)} (not Alpaca)</small></div>`).join('');
+ g.innerHTML=ranked.map((b,i)=>`<div class="bot ${S.bot==b.name?'on':''}" style="--col:${COL[b.name]}" data-n="${b.name}"><small>#${i+1}</small><h3>${b.name}</h3>${(()=>{const x=APB(b.name);return x?`<div class="r ${cl(x.net)}">${msg(x.net)}</div><small>Alpaca: ${x.n} closed · ${x.w} won</small>`:`<div class="r" style="font-size:15px;opacity:.7">no Alpaca orders yet</div><small>Alpaca: 0 trades</small>`})()}<small>${astate(b)}</small></div>`).join('');
  g.querySelectorAll('.bot').forEach(e=>e.onclick=()=>{S.bot=e.dataset.n;renderBots();$('#botdetail').scrollIntoView({behavior:'smooth',block:'nearest'})});
  if(!S.bot)S.bot=ranked[0].name;const b=bots().find(x=>x.name==S.bot);const col=COL[b.name];
- const op=b.openpos;const ap=(S.D.alpaca.bots||{})[b.name];
+ const ap=(S.D.alpaca.bots||{})[b.name];const R_=S.D.alpaca.real||{trips:[]};
  const curve=(b.curve||[]).map(p=>[p[0],p[1]]);
+ const x=APB(b.name);
  let h=`<h3 style="margin:0 0 4px;color:${col}">${b.name}</h3><div class="note" style="margin:0 0 10px">${RULES[b.name]||b.desc}</div>
- <div class="kv"><div><small>Alpaca paper result</small><b>${(()=>{const x=APB(b.name);return x?msg(x.net)+' · '+x.n+' closed, '+x.w+' won':'no Alpaca orders yet'})()}</b></div><div><small>Simulation return (not Alpaca)</small><b id="dret" class="${cl(b.ret)}">${pc(b.ret)}</b></div><div><small>Simulation value</small><b id="dval">$${f$(b.final)}</b></div><div><small>Simulation trades</small><b>${b.ntrades}</b></div><div><small>Simulation win rate</small><b>${b.winrate}%</b></div><div><small>Now</small><b>${botState(b)}</b></div></div>`;
- if(op)h+=`<div class="note">Open (arena sim): ${short(op.pair)} entry $${f$(op.entry)} · stop $${f$(op.stop)} · target $${f$(op.tp)} · bar ${op.age}/${op.maxbars}</div>`;
+ <div class="kv"><div><small>Alpaca paper result</small><b>${x?msg(x.net)+' · '+x.n+' closed, '+x.w+' won':'no Alpaca orders yet'}</b></div><div><small>Alpaca status</small><b>${astate(b)}</b></div></div>`;
  if(ap)h+=`<div class="note">Open on Alpaca paper: ${short(ap.p)} qty ${ap.qty} · entry $${f$(ap.ep)} · stop $${f$(ap.stop)} · target $${f$(ap.tp)}</div>`;
  const hd=(S.D.alpaca.hold||{})[b.name];if(hd&&Object.keys(hd).length)h+=`<div class="note">Held on Alpaca paper: ${Object.entries(hd).map(([k,q])=>short(k)+' '+q).join(', ')}</div>`;
- if(b.group=='v2'&&!(hd&&Object.keys(hd).length))h+=`<div class="note">Nothing held on Alpaca yet. Stock orders go in when the US market is open (Mon-Fri 6:30am-1pm PT).</div>`;
- h+=`<div class="chart" id="bchart" style="height:220px;margin-top:10px"></div><div class="note">Value of the bot's $10,000 since the live start (simulated fills with fees and slippage).</div>`;
- const tr=[...(b.trades||[])].reverse().slice(0,15);
- h+=tr.length?`<div class="tw"><table><tr><th>Closed</th><th>Coin</th><th>In</th><th>Out</th><th>P/L</th></tr>${tr.map(t=>`<tr><td>${tm(t.t)}</td><td>${short(t.pair)}</td><td>$${f$(t.in)}</td><td>$${f$(t.out)}</td><td class="${cl(t.pnl)}">${t.pnl>0?'+':''}$${f$(t.pnl)}</td></tr>`).join('')}</table></div>`:'<div class="note">No closed trades yet.</div>';
- $('#botdetail').innerHTML=h;chart($('#bchart'),[{pts:curve,c:col}],{area:1,fmt:v=>'$'+f$(v,0)})}
+ if(b.group=='v2'&&!(hd&&Object.keys(hd).length))h+=`<div class="note">Nothing held on Alpaca yet. Awaiting first market-open execution (Mon-Fri 6:30am-1pm PT, first expected Mon Nov 30).</div>`;
+ const tt=(R_.trips||[]).filter(t=>t.bot==b.name).reverse().slice(0,15);
+ h+=`<div style="margin-top:10px"><b>Alpaca paper trades (after fees)</b></div>`+(tt.length?`<div class="tcards2">${tt.map(t=>`<div class="tc ${t.win?'w':'l'}"><div class="tr1"><span>${tm(t.t)}</span><b class="${cl(t.net)}">${msg(t.net)}</b></div><div class="tr2">${t.sym} · ${t.win?'WIN':'LOSS'} · $${f$(t.cost)} in, $${f$(t.proceeds)} out</div></div>`).join('')}</div>`:'<div class="note">No closed Alpaca trades yet.</div>');
+ h+=`<details id="simref" style="margin-top:12px"><summary style="cursor:pointer;opacity:.7">Simulation reference (separate practice ledger, NOT Alpaca)</summary><div class="kv"><div><small>Simulation return</small><b id="dret" class="${cl(b.ret)}">${pc(b.ret)}</b></div><div><small>Simulation value</small><b id="dval">$${f$(b.final)}</b></div><div><small>Simulation trades</small><b>${b.ntrades}</b></div><div><small>Simulation win rate</small><b>${b.winrate}%</b></div></div><div class="chart" id="bchart" style="height:220px;margin-top:10px"></div><div class="note">Simulated $10,000 ledger since Nov 29 about 1:29 AM PT. Not the Alpaca account.</div></details>`;
+ $('#botdetail').innerHTML=h;const sr=$('#simref');if(sr)sr.addEventListener('toggle',()=>{if(sr.open)chart($('#bchart'),[{pts:curve,c:col}],{area:1,fmt:v=>'$'+f$(v,0)})})}
 /* ---- alpaca ---- */
 function renderAcct(){const a=S.D&&S.D.alpaca;if(!a)return;if(a.error||!a.account){$('#acctbox').innerHTML='<div class="note">Account feed unavailable right now.</div>';return}
  const eq=+a.account.equity,le=+a.account.last_equity,d=eq-le;
@@ -134,3 +136,5 @@ RULES['Trend Rider']='Daily bars. Holds each ETF whose 20-day average is above i
 RULES['Momentum Rotator']='Daily bars. Each month holds the 3 ETFs with the best 6-month return (if positive). Picked on 2010-2019, checked on 2020-now: lower return than SPY with smaller drops.';
 RULES['Dip Catcher']='Daily bars. Buys an ETF after a 2-day RSI under 10 while above its 200-day average, sells above 70. Picked on 2010-2019, checked on 2020-now: barely positive.';
 setVer(S.ver);
+
+document.addEventListener('DOMContentLoaded',()=>{const d=document.getElementById('perfd');if(d)d.addEventListener('toggle',()=>{if(d.open&&S.D)renderPerf()})});

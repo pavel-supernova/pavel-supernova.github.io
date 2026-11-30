@@ -45,3 +45,5 @@ table.wf th,table.wf td{border:1px solid rgba(255,255,255,.15);padding:6px 8px;t
 .tc{border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:8px 10px;margin:6px 0;background:rgba(255,255,255,.03)}
 .tc.w{border-left:3px solid #2dff9a}.tc.l{border-left:3px solid #ff4d6d}
 .tr1{display:flex;justify-content:space-between;font-size:14px}.tr2{font-size:12px;opacity:.8;margin-top:3px}}
+
+.tcards2 .tc{border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:8px 10px;margin:6px 0;background:rgba(255,255,255,.03)}.tcards2 .tc.w{border-left:3px solid #2dff9a}.tcards2 .tc.l{border-left:3px solid #ff4d6d}.tcards2 .tr1{display:flex;justify-content:space-between;font-size:14px}.tcards2 .tr2{font-size:12px;opacity:.8;margin-top:3px}
