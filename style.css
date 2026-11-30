@@ -26,3 +26,5 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 footer{text-align:center;color:var(--mu);font-size:11px;padding:20px}
 @media(max-width:760px){#flow{grid-template-columns:1fr}.node:not(:last-child)::after{content:"▼";right:auto;left:50%;top:auto;bottom:-13px;transform:translateX(-50%)}.node{min-height:0}.chart{height:240px}.pill{display:block;margin:6px 0 0}}
 #cityw{border:1px solid var(--ln);overflow:hidden;background:#0a0535}#city{display:block}
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}.pt{background:#0c0620;border:1px solid var(--ln);padding:10px}.pt small{display:block;color:var(--mu);font-size:10px;letter-spacing:1px}.pt b{display:block;font-size:20px;margin:4px 0}.pt span{color:var(--mu);font-size:11px}
+@media(max-width:700px){.pgrid{grid-template-columns:1fr 1fr}.pt b{font-size:17px}}
