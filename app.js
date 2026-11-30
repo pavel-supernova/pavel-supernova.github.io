@@ -1,15 +1,15 @@
 const $=s=>document.querySelector(s);
-var COL={'Scalper':'#ff3df2','Day Trader':'#00e5ff','Breakout Hunter':'#ffe14d','Dip Buyer':'#4dff9a','Swing Trader':'#ff8a3d','Ensemble':'#ffffff','Core+Sleeve':'#a8ff00'};
+var COL={'Scalper':'#ff3df2','Day Trader':'#00e5ff','Breakout Hunter':'#ffe14d','Dip Buyer':'#4dff9a','Swing Trader':'#ff8a3d','Ensemble':'#f4f1e6','Core+Sleeve':'#e6c35c','Trend Rider':'#2ecc71','Momentum Rotator':'#c98b3c','Dip Catcher':'#6ee7b7'};
 const RULES={'Scalper':'5-minute bars. Buys extreme dips (RSI under 12) while the trend is up. Stop 1%, target 1.2%, exits after 12 bars.',
 'Day Trader':'1-hour bars. Buys when the fast average crosses above the slow one in an uptrend. Stop 2%, target 4%, closes within a day.',
 'Breakout Hunter':'1-hour bars. Buys a new 24-hour high. Stop 2%, target 5%.',
 'Dip Buyer':'1-hour bars. Buys when price drops under the lower Bollinger band and RSI is below 30. Stop 2.5%, target 3%.',
 'Swing Trader':'Daily bars. Buys the 20/50 day trend cross and holds up to 30 days. Stop 6%, target 15%.',
-'Ensemble':'Candidate, not proven. Daily rules across 7 ETFs voting together. Simulated only.',
-'Core+Sleeve':'Candidate, not proven. 80% core hold plus a 20% trend sleeve. Looked best in a backtest, but that window was a crypto bull run, so treat it with care. Simulated only.'};
+'Ensemble':'Candidate, not proven. Daily bars. 40% ETF breakout, 30% crypto breakout, 30% ETF trend. Trades on the Alpaca paper account during US market hours.',
+'Core+Sleeve':'Candidate, not proven. 80% SPY/QQQ hold plus a 20% crypto breakout sleeve. Looked best in a backtest, but that window was a rally. Trades on the Alpaca paper account.'};
 const COINS=['BTC-USD','ETH-USD','SOL-USD'];const TF={'5M':300,'1H':3600,'1D':86400};
 const WIN=[['DAY',86400],['WEEK',604800],['MONTH',2592000],['ALL',0]];
-var S={D:null,px:{},coin:'BTC-USD',tf:'1H',cand:{},bot:null,win:'WEEK',off:new Set(),node:'markets'};
+var S={ver:(localStorage.getItem('sv')||(location.hash=='#v2'?'v2':'v1')),D:null,px:{},coin:'BTC-USD',tf:'1H',cand:{},bot:null,win:'WEEK',off:new Set(),node:'markets'};
 const f$=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pc=n=>(n>=0?'+':'')+Number(n).toFixed(2)+'%';const cl=n=>n>=0?'up':'dn';
 const tm=t=>new Date(t*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -30,7 +30,7 @@ function chart(el,lines,o={}){
  (o.mk||[]).forEach(k=>{if(k.t<t0||k.t>t1||k.y<y0||k.y>y1)return;g+=`<circle cx="${X(k.t)}" cy="${Y(k.y)}" r="5" fill="${k.win?'#4dff9a':'#ff4d6a'}" stroke="${k.c}" stroke-width="2"><title>${k.tip}</title></circle>`});
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`}
 function tabs(el,items,cur,fn){el.innerHTML=items.map(i=>`<button class="tab ${i==cur?'on':''}" data-v="${i}">${i}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
-const bots=()=>S.D?S.D.bots:[];
+const bots=()=>S.D?S.D.bots.filter(b=>b.group==S.ver):[];
 function chain(b){const rep=b.replay_curve||[],live=b.curve||[];const sc=rep.length?rep.at(-1)[1]/10000:1;return[...rep,...live.map(p=>[p[0],p[1]*sc])]}
 function at(c,t){let v=null;for(const p of c){if(p[0]<=t)v=p[1];else break}return v}
 function posOf(b){const a=S.D.alpaca.bots&&S.D.alpaca.bots[b.name];return b.openpos||null}
@@ -69,6 +69,8 @@ function renderBots(){if(!S.D)return;const g=$('#botgrid');const ranked=[...bots
  <div class="kv"><div><small>Return since live start</small><b id="dret" class="${cl(b.ret)}">${pc(b.ret)}</b></div><div><small>Value</small><b id="dval">$${f$(b.final)}</b></div><div><small>Trades</small><b>${b.ntrades}</b></div><div><small>Win rate</small><b>${b.winrate}%</b></div><div><small>Now</small><b>${botState(b)}</b></div></div>`;
  if(op)h+=`<div class="note">Open (arena sim): ${short(op.pair)} entry $${f$(op.entry)} · stop $${f$(op.stop)} · target $${f$(op.tp)} · bar ${op.age}/${op.maxbars}</div>`;
  if(ap)h+=`<div class="note">Open on Alpaca paper: ${short(ap.p)} qty ${ap.qty} · entry $${f$(ap.ep)} · stop $${f$(ap.stop)} · target $${f$(ap.tp)}</div>`;
+ const hd=(S.D.alpaca.hold||{})[b.name];if(hd&&Object.keys(hd).length)h+=`<div class="note">Held on Alpaca paper: ${Object.entries(hd).map(([k,q])=>short(k)+' '+q).join(', ')}</div>`;
+ if(b.group=='v2'&&!(hd&&Object.keys(hd).length))h+=`<div class="note">Nothing held on Alpaca yet. Stock orders go in when the US market is open (Mon-Fri 6:30am-1pm PT).</div>`;
  h+=`<div class="chart" id="bchart" style="height:220px;margin-top:10px"></div><div class="note">Value of the bot's $10,000 since the live start (simulated fills with fees and slippage).</div>`;
  const tr=[...(b.trades||[])].reverse().slice(0,15);
  h+=tr.length?`<div class="tw"><table><tr><th>Closed</th><th>Coin</th><th>In</th><th>Out</th><th>P/L</th></tr>${tr.map(t=>`<tr><td>${tm(t.t)}</td><td>${short(t.pair)}</td><td>$${f$(t.in)}</td><td>$${f$(t.out)}</td><td class="${cl(t.pnl)}">${t.pnl>0?'+':''}$${f$(t.pnl)}</td></tr>`).join('')}</table></div>`:'<div class="note">No closed trades yet.</div>';
@@ -118,3 +120,15 @@ let dirty=false;function startWS(){try{const ws=new WebSocket('wss://ws-feed.exc
  ws.onclose=()=>setTimeout(startWS,3000);ws.onerror=()=>{try{ws.close()}catch(e){}}}catch(e){}}
 setInterval(()=>{if(dirty){dirty=false;applyTick();renderMarkets();tickDom()}else updLabel()},1000);
 startWS();
+
+/* ---- v1 / v2 switch ---- */
+function setVer(v){S.ver=v;S.bot=null;try{localStorage.setItem('sv',v)}catch(e){}document.body.classList.toggle('v2',v=='v2');
+ document.querySelectorAll('.only1').forEach(e=>e.style.display=v=='v1'?'':'none');document.querySelectorAll('.only2').forEach(e=>e.style.display=v=='v2'?'':'none');
+ document.querySelectorAll('#vers button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
+ document.querySelector('.logo').textContent=v=='v2'?'SUPERNOVA V2':'SUPERNOVA V1';
+ if(S.D){renderBots();renderPerf();tickDom()}}
+document.querySelectorAll('#vers button').forEach(b=>b.onclick=()=>{setVer(b.dataset.v);window.scrollTo({top:0,behavior:'smooth'})});
+RULES['Trend Rider']='Daily bars. Holds each ETF whose 20-day average is above its 100-day average, equal weight. Picked on 2010-2019 data, checked on 2020-now: it lost to buy-and-hold SPY.';
+RULES['Momentum Rotator']='Daily bars. Each month holds the 3 ETFs with the best 6-month return (if positive). Picked on 2010-2019, checked on 2020-now: lower return than SPY with smaller drops.';
+RULES['Dip Catcher']='Daily bars. Buys an ETF after a 2-day RSI under 10 while above its 200-day average, sells above 70. Picked on 2010-2019, checked on 2020-now: barely positive.';
+setVer(S.ver);
