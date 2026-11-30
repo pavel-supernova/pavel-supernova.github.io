@@ -63,14 +63,14 @@ function drawI(now){const t=now-T0;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRe
   const r=label(cx,W<600?H-14:cy-52*k,W<600?[lines[0],lines[1]]:lines,'#ffd166',W<600?112:158,hov=='vault');hits.push({r,k:'vault'})};
  let vdone=false;
  pos.forEach(p=>{if(!vdone&&p.y>cy){vault();vdone=true}
-  const b=p.b,col=COL[b.name],pnl=b.final-10000;const w=(W<600?20:28)*(b.name=='Core+Sleeve'||b.name=='Ensemble'?.9:1)+(p.i==0?4:0);
-  const h=Math.max(50,Math.min(160,84+b.ret*10))*(W<600?.85:1);const on=S.bot==b.name||hov==b.name;
+  const b=p.b,col=COL[b.name],pnl=(S.D&&S.D.alpaca&&S.D.alpaca.real&&S.D.alpaca.real.bybot&&S.D.alpaca.real.bybot[b.name]?S.D.alpaca.real.bybot[b.name].net:0);const w=(W<600?20:28)*(b.name=='Core+Sleeve'||b.name=='Ensemble'?.9:1)+(p.i==0?4:0);
+  const h=Math.max(50,Math.min(160,84+pnl/10))*(W<600?.85:1);const on=S.bot==b.name||hov==b.name;
   ring(p.x,p.y+4,w*1.7,w*.85,col,on?1:.6,on?3:1.8);
   box(p.x,p.y,w,h,col,p.i*13+3,t,.55);box(p.x,p.y-h+4,w*.62,h*.4,col,p.i*13+9,t,.6);
   ctx.save();ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=10;ctx.lineWidth=2;const ty=p.y-h*1.4-w*.6;ctx.beginPath();ctx.moveTo(p.x,ty+h*.04);ctx.lineTo(p.x,ty-14);ctx.stroke();ctx.restore();
   const hold=b.openpos?'HOLDING '+short(b.openpos.pair):(typeof b.open==='string'&&b.open&&b.open!='None'&&!/^BTC|ETH|SOL/.test(b.open)?'WATCHING':'SCANNING');
   if(b.openpos){const beam=ctx.createLinearGradient(0,ty-70,0,ty);beam.addColorStop(0,'rgba(255,255,255,0)');beam.addColorStop(1,col);ctx.save();ctx.globalAlpha=.55+.25*Math.sin(t/300);ctx.fillStyle=beam;ctx.fillRect(p.x-3,ty-70,6,70);ctx.restore()}
-  const star=(p.i==0&&b.ret>0)?'★ ':'';
+  const star=(p.i==0&&pnl>0)?'★ ':'';
   const lw=W<600?96:124;const r=label(p.x,ty-(b.openpos?66:18),(W<600&&!b.openpos?[{t:star+b.name,c:col},{t:sgn(pnl),c:pnl>=0?'#4dff9a':'#ff4d6a'}]:[{t:star+b.name,c:col},{t:hold,c:'#8e84b5'},{t:sgn(pnl),c:pnl>=0?'#4dff9a':'#ff4d6a'}]),col,lw,on);
   hits.push({r:{x:Math.min(r.x,p.x-w),y:r.y,w:Math.max(r.w,w*2),h:p.y-r.y+10},k:b.name})});
  if(!vdone)vault();

@@ -60,14 +60,15 @@ function renderMarkets(){const _k=S.coin+S.tf;if(S._tk!==_k){S._tk=_k;tabs($('#c
  chart($('#mchart'),[{pts,c:'#00e5ff'}],{area:1,mk,hl:hl.length&&pts.length?hl:[]});
  $('#mnote').textContent='Dots are closed bot trades (green win, red loss, ring color = bot). Dashed lines are the open positions on this coin. Prices from Coinbase, refreshed every few seconds.'}
 /* ---- bots ---- */
-function renderBots(){if(!S.D)return;const g=$('#botgrid');const ranked=[...bots()].sort((a,b)=>b.ret-a.ret);
- g.innerHTML=ranked.map((b,i)=>`<div class="bot ${S.bot==b.name?'on':''}" style="--col:${COL[b.name]}" data-n="${b.name}"><small>#${i+1}</small><h3>${b.name}</h3><div class="r ${cl(b.ret)}" data-r="${b.name}">${pc(b.ret)}</div><small>${botState(b)}</small><small>${b.ntrades} trades · ${b.winrate}% won</small></div>`).join('');
+const APB=n=>{const r=S.D&&S.D.alpaca&&S.D.alpaca.real;return r&&r.bybot&&r.bybot[n]?r.bybot[n]:null};const msg=n=>(n>=0?'+$':'-$')+Math.abs(n).toFixed(2);
+function renderBots(){if(!S.D)return;const g=$('#botgrid');const ranked=[...bots()].sort((a,b)=>((APB(b.name)||{net:0}).net-(APB(a.name)||{net:0}).net)||(b.ret-a.ret));
+ g.innerHTML=ranked.map((b,i)=>`<div class="bot ${S.bot==b.name?'on':''}" style="--col:${COL[b.name]}" data-n="${b.name}"><small>#${i+1}</small><h3>${b.name}</h3>${(()=>{const x=APB(b.name);return x?`<div class="r ${cl(x.net)}">${msg(x.net)}</div><small>Alpaca: ${x.n} closed · ${x.w} won</small>`:`<div class="r" style="font-size:15px;opacity:.7">no Alpaca orders yet</div><small>Alpaca: 0 trades</small>`})()}<small>${botState(b)}</small><small style="opacity:.55">simulation: ${pc(b.ret)} (not Alpaca)</small></div>`).join('');
  g.querySelectorAll('.bot').forEach(e=>e.onclick=()=>{S.bot=e.dataset.n;renderBots();$('#botdetail').scrollIntoView({behavior:'smooth',block:'nearest'})});
  if(!S.bot)S.bot=ranked[0].name;const b=bots().find(x=>x.name==S.bot);const col=COL[b.name];
  const op=b.openpos;const ap=(S.D.alpaca.bots||{})[b.name];
  const curve=(b.curve||[]).map(p=>[p[0],p[1]]);
  let h=`<h3 style="margin:0 0 4px;color:${col}">${b.name}</h3><div class="note" style="margin:0 0 10px">${RULES[b.name]||b.desc}</div>
- <div class="kv"><div><small>Return since live start</small><b id="dret" class="${cl(b.ret)}">${pc(b.ret)}</b></div><div><small>Value</small><b id="dval">$${f$(b.final)}</b></div><div><small>Trades</small><b>${b.ntrades}</b></div><div><small>Win rate</small><b>${b.winrate}%</b></div><div><small>Now</small><b>${botState(b)}</b></div></div>`;
+ <div class="kv"><div><small>Alpaca paper result</small><b>${(()=>{const x=APB(b.name);return x?msg(x.net)+' · '+x.n+' closed, '+x.w+' won':'no Alpaca orders yet'})()}</b></div><div><small>Simulation return (not Alpaca)</small><b id="dret" class="${cl(b.ret)}">${pc(b.ret)}</b></div><div><small>Simulation value</small><b id="dval">$${f$(b.final)}</b></div><div><small>Simulation trades</small><b>${b.ntrades}</b></div><div><small>Simulation win rate</small><b>${b.winrate}%</b></div><div><small>Now</small><b>${botState(b)}</b></div></div>`;
  if(op)h+=`<div class="note">Open (arena sim): ${short(op.pair)} entry $${f$(op.entry)} · stop $${f$(op.stop)} · target $${f$(op.tp)} · bar ${op.age}/${op.maxbars}</div>`;
  if(ap)h+=`<div class="note">Open on Alpaca paper: ${short(ap.p)} qty ${ap.qty} · entry $${f$(ap.ep)} · stop $${f$(ap.stop)} · target $${f$(ap.tp)}</div>`;
  const hd=(S.D.alpaca.hold||{})[b.name];if(hd&&Object.keys(hd).length)h+=`<div class="note">Held on Alpaca paper: ${Object.entries(hd).map(([k,q])=>short(k)+' '+q).join(', ')}</div>`;
