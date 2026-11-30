@@ -37,7 +37,7 @@ function at(c,t){let v=null;for(const p of c){if(p[0]<=t)v=p[1];else break}retur
 function posOf(b){const a=S.D.alpaca.bots&&S.D.alpaca.bots[b.name];return b.openpos||null}
 function botState(b){if(b.openpos)return 'HOLDING '+short(b.openpos.pair);if(typeof b.open==='string'&&b.open)return b.open;return 'SCANNING'}
 /* ---- ecosystem flow ---- */
-const NODES={markets:['MARKETS','BTC · ETH · SOL prices, live'],scout:['SCOUT','Reads trend and RSI for each coin'],bots:['7 BOTS','Fast, hourly and daily squads'],risk:['RISK OFFICER','One position per bot, capped size'],exec:['EXECUTION','Alpaca paper orders'],score:['SCOREBOARD','Who is winning, honestly']};
+const NODES={markets:['MARKETS','BTC · ETH · SOL prices, live'],scout:['SCOUT','Reads trend and RSI for each coin'],bots:['8 BOTS','Fast, hourly and daily squads'],risk:['RISK OFFICER','One position per bot, capped size'],exec:['EXECUTION','Alpaca paper orders'],score:['SCOREBOARD','Who is winning, honestly']};
 function renderFlow(){const el=$('#flow');el.innerHTML=Object.entries(NODES).map(([k,v])=>`<div class="node ${S.node==k?'on':''}" data-k="${k}"><b>${v[0]}</b><span>${v[1]}</span></div>`).join('');
  el.querySelectorAll('.node').forEach(n=>n.onclick=()=>{S.node=n.dataset.k;renderFlow();const t={markets:'#markets',scout:'#markets',bots:'#bots',risk:'#eco',exec:'#acct',score:'#perf'}[S.node];if(S.node!='risk')document.querySelector(t).scrollIntoView({behavior:'smooth'})});
  const D=S.D,n=S.node;let h='';
