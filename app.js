@@ -13,7 +13,7 @@ const WIN=[['DAY',86400],['WEEK',604800],['MONTH',2592000],['ALL',0]];
 var S={ver:(localStorage.getItem('sv')||(location.hash=='#v2'?'v2':'v1')),D:null,px:{},coin:'BTC-USD',tf:'1H',cand:{},bot:null,win:'WEEK',off:new Set(),node:'markets'};
 const f$=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pc=n=>(n>=0?'+':'')+Number(n).toFixed(2)+'%';const cl=n=>n>=0?'up':'dn';
-const tm=t=>new Date(t*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const tm=t=>{const d=new Date(typeof t==='number'?t*1000:t);return Number.isNaN(d.getTime())?'Date unavailable':d.toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});};
 const short=p=>p.replace('-USD','').replace('/USD','');
 function chart(el,lines,o={}){
  const W=Math.max(300,el.clientWidth||900),H=Math.max(160,el.clientHeight||300),m={l:W<500?64:74,r:10,t:10,b:24};let pts=lines.flatMap(l=>l.pts);
