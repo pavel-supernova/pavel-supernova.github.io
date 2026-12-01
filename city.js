@@ -68,7 +68,7 @@ function drawI(now){const t=now-T0;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRe
   ring(p.x,p.y+4,w*1.7,w*.85,col,on?1:.6,on?3:1.8);
   box(p.x,p.y,w,h,col,p.i*13+3,t,.55);box(p.x,p.y-h+4,w*.62,h*.4,col,p.i*13+9,t,.6);
   ctx.save();ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=10;ctx.lineWidth=2;const ty=p.y-h*1.4-w*.6;ctx.beginPath();ctx.moveTo(p.x,ty+h*.04);ctx.lineTo(p.x,ty-14);ctx.stroke();ctx.restore();
-  const ah=aholding(b);const hold=ah?'HOLDING '+short(ah):((S.D.alpaca.paused||[]).includes(b.name)?'PAUSED':(b.group=='v2'?'AWAITING OPEN':'FLAT'));
+  const ah=aholding(b);const hold=ah?'HOLDING '+(ah.includes(',')?'ETFs':short(ah)):((S.D.alpaca.paused||[]).includes(b.name)?'PAUSED':(b.group=='v2'?'FLAT, NO SIGNAL':'FLAT'));
   if(ah){const beam=ctx.createLinearGradient(0,ty-70,0,ty);beam.addColorStop(0,'rgba(255,255,255,0)');beam.addColorStop(1,col);ctx.save();ctx.globalAlpha=.55+.25*Math.sin(t/300);ctx.fillStyle=beam;ctx.fillRect(p.x-3,ty-70,6,70);ctx.restore()}
   const star=(p.i==0&&pnl>0)?'★ ':'';
   const lw=W<600?96:124;const r=label(p.x,ty-(ah?66:18),(W<600&&!ah?[{t:star+b.name,c:col},{t:sgn(pnl),c:pnl>=0?'#4dff9a':'#ff4d6a'}]:[{t:star+b.name,c:col},{t:hold,c:'#8e84b5'},{t:sgn(pnl),c:pnl>=0?'#4dff9a':'#ff4d6a'}]),col,lw,on);
