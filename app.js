@@ -44,7 +44,7 @@ function renderFlow(){const el=$('#flow');el.innerHTML=Object.entries(NODES).map
  if(n=='markets')h='Prices come straight from Coinbase every few seconds. Tap a coin below to see the live chart.';
  if(n=='scout'&&D)h=D.scout.map(s=>`<b>${short(s.pair)}</b>: ${f$(s.price)} · 24h ${pc(s.chg24h)} · RSI ${s.rsi} · trend ${s.trend}`).join('<br>');
  if(n=='bots')h='Eleven bots: six crypto (v1) and five stock/ETF (v2), all in one shared Alpaca paper account. Crypto bots place $2,500 paper orders. Each stock bot manages a $10,000 paper budget. Results shown on the page come from Alpaca fills, not the old simulation.';
- if(n=='risk')h='Hard rules: one open position per bot, at most 25% of the bot\'s cash per trade, every trade has a stop and a target, a bot halts after a 15% drawdown. Live orders are capped at $2,500 and limited to BTC, ETH and SOL. A kill switch stops all ordering.';
+ if(n=='risk')h='Paper money only, no leverage, no shorting. Each trading bot holds one position at a time, with a stop, a target and a time limit that this system checks each bar, so a stop can slip in a gap or an outage. Orders are capped at $2,500 each. Portfolio bots (Ensemble, Core+Sleeve, Trend Rider, Momentum Rotator) hold ETFs or coins and do not use per-trade stops. The three wild bots are unproven and capped at $5,000 each with their own halt rules. There is no account-wide halt. A kill switch stops all ordering.';
  if(n=='exec'&&D&&D.alpaca.account)h=`Orders go to Alpaca\'s paper account ${D.alpaca.account.number}: equity $${f$(D.alpaca.account.equity)}. The code refuses any non-paper endpoint.`;
  if(n=='score')h='Ranking by return since the live start. Before that the page shows a replay on past prices, labelled as such.';
  $('#nodeinfo').innerHTML=h||'';}
