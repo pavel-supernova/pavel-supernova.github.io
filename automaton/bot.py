@@ -50,10 +50,10 @@ def load_state():
             "genesis": "Earn your existence. Trade paper ETFs (IWM, GLD, SMH, EEM) on trend. Every cycle and server-hour costs money. At $0 you die."}
 
 def bars(sym):
-    q = urllib.parse.urlencode({"symbols": sym, "timeframe": "1Hour", "limit": 80, "feed": "iex", "adjustment": "raw",
-        "start": iso(datetime.fromtimestamp(time.time() - 40*86400, timezone.utc))})
+    q = urllib.parse.urlencode({"symbols": sym, "timeframe": "1Hour", "limit": 1000, "feed": "iex", "adjustment": "raw",
+        "start": iso(datetime.fromtimestamp(time.time() - 14*86400, timezone.utc))})
     r = http("GET", DATA + "/v2/stocks/bars?" + q, AH)
-    return [b["c"] for b in r.get("bars", {}).get(sym, [])]
+    return [b["c"] for b in r.get("bars", {}).get(sym, [])][-80:]
 def sma(a, n): return sum(a[-n:]) / n
 
 def main():
