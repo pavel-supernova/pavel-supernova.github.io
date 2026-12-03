@@ -92,7 +92,7 @@ def main():
             for s in list(S["positions"]): sell(s, "death liquidation")
         S["status"] = "dead"
     elif not is_open:
-        thoughts.append("Market closed. Still burning $%.2f/hr. Waiting." % SERVER_HR)
+        thoughts.append("Market closed. Burning about $%.2f/hr (server $%.2f + think cycles $%.2f). Waiting." % (SERVER_HR + CYCLE_COST * 12, SERVER_HR, CYCLE_COST * 12))
     else:
         for s in list(S["positions"]):
             if s not in sig: continue
@@ -126,6 +126,9 @@ def main():
     S.update({"equity": round(equity, 2), "tier": tier if S["status"] != "dead" else "dead", "unrealized": round(unreal, 2),
               "burn_per_hr": round(burn, 2), "hours_left_at_burn": round(max(equity, 0) / burn, 1), "market_open": is_open,
               "prices": px, "updated": iso(t), "costs": round(S["costs"], 4), "realized": round(S["realized"], 2)})
+    for tr in S["trades"]:
+        if tr["sym"] == "GLD" and tr["side"] == "BUY" and "stale" not in tr["why"] and tr["t"] < "2026-12-03T14:35:00Z":
+            tr["why"] = "entry made on stale price bars (bug, fixed); not clean strategy evidence"
     S["thoughts"] = ([{"t": iso(t), "text": " | ".join(thoughts), "cost": round(cost, 3)}] + S["thoughts"])[:60]
     S["trades"] = S["trades"][-200:]
     S["curve"] = (S["curve"] + [[iso(t), round(equity, 2)]])[-1500:]
