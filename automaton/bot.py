@@ -109,15 +109,15 @@ def main():
                 if c > m20 > m50:
                     invested = sum(p["qty"] * p["entry"] for p in S["positions"].values())
                     budget = min(equity * frac, equity - invested)
-                    qty = int(budget // c)
-                    if qty < 1: thoughts.append("%s signal but budget too small" % s); continue
+                    qty = int(budget / c * 10000) / 10000.0  # fractional shares
+                    if qty * c < 10: thoughts.append("%s signal but budget too small" % s); continue
                     o = http("POST", PAPER + "/v2/orders", AH, {"symbol": s, "qty": str(qty), "side": "buy", "type": "market", "time_in_force": "day", "client_order_id": "auto-b-%s-%d" % (s, time.time())})
                     if "_error" in o: thoughts.append("buy %s failed: %s" % (s, o["_body"][:80])); continue
                     time.sleep(2); o = http("GET", PAPER + "/v2/orders/" + o["id"], AH)
                     fp = float(o.get("filled_avg_price") or c)
                     S["positions"][s] = {"qty": qty, "entry": fp, "t": iso(now())}
                     S["trades"].append({"t": iso(now()), "side": "BUY", "sym": s, "qty": qty, "px": fp, "why": "uptrend: price>SMA20>SMA50"})
-                    thoughts.append("BUY %d %s @ %.2f (uptrend)" % (qty, s, fp))
+                    thoughts.append("BUY %.4f %s @ %.2f (uptrend)" % (qty, s, fp))
         if not thoughts:
             thoughts.append("Checked %d symbols, no entry or exit. Holding %d positions." % (len(sig), len(S["positions"])))
     unreal = sum((px.get(s, p["entry"]) - p["entry"]) * p["qty"] for s, p in S["positions"].items())
