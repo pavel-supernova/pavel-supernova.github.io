@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AUTOMATON</title>
+<style>
+body{margin:0;background:#05080a;color:#7dffb2;font-family:ui-monospace,Menlo,monospace}
+.w{max-width:900px;margin:0 auto;padding:16px}
+h1{letter-spacing:6px;font-size:18px;color:#7dffb2;margin:0 0 4px}
+.sub{color:#4a8a6a;font-size:12px;margin-bottom:14px}
+.big{font-size:56px;font-weight:700;text-shadow:0 0 18px currentColor}
+.card{border:1px solid #14402c;background:#08120d;border-radius:10px;padding:14px;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .card{flex:1;min-width:130px}
+.k{color:#4a8a6a;font-size:11px;text-transform:uppercase}.v{font-size:20px}
+.normal{color:#7dffb2}.low_compute{color:#ffd24a}.critical,.critical_final{color:#ff6a3d}.dead{color:#ff3355}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px;text-align:left;border-bottom:1px solid #0f2a1d}
+.pos{color:#7dffb2}.neg{color:#ff6a6a}canvas{width:100%;height:160px}
+.bar{height:10px;background:#0f2a1d;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:currentColor}
+</style></head><body><div class="w">
+<h1>AUTOMATON</h1><div class="sub">paper money only &middot; separate from Supernova &middot; earns or dies</div>
+<div class="card"><div class="k">balance (start $<span id="st"></span>)</div><div class="big" id="bal">...</div>
+<div class="bar"><i id="bar" style="width:0"></i></div>
+<div class="sub" id="life"></div></div>
+<div class="row"><div class="card"><div class="k">tier</div><div class="v" id="tier"></div></div>
+<div class="card"><div class="k">dies in (at burn)</div><div class="v" id="left"></div></div>
+<div class="card"><div class="k">burn / hr</div><div class="v" id="burn"></div></div>
+<div class="card"><div class="k">costs paid</div><div class="v" id="costs"></div></div>
+<div class="card"><div class="k">trading P/L</div><div class="v" id="pl"></div></div></div>
+<div class="card"><div class="k">balance over time</div><canvas id="c"></canvas></div>
+<div class="card"><div class="k">open positions</div><table id="pos"></table></div>
+<div class="card"><div class="k">thoughts (latest cycles)</div><table id="th"></table></div>
+<div class="card"><div class="k">trades</div><table id="tr"></table></div>
+<div class="card"><div class="k">genesis prompt</div><div id="gen" class="sub"></div></div>
+<div class="sub">Born <span id="born"></span> &middot; updated <span id="upd"></span> &middot; cycles <span id="cyc"></span>. Pretend costs: $0.10 per think cycle, $0.50 per server hour. Not financial advice, no real money.</div>
+</div><script>
+const $=i=>document.getElementById(i),m=n=>(n<0?'-':'')+'$'+Math.abs(n).toFixed(2),cl=n=>n>=0?'pos':'neg';
+async function go(){const S=await (await fetch('state.json?'+Date.now())).json();
+$('st').textContent=S.start;$('bal').textContent=m(S.equity);$('bal').className='big '+S.tier;
+const p=Math.max(0,Math.min(100,S.equity/S.start*100));$('bar').style.width=p+'%';$('bar').parentNode.className='bar '+S.tier;$('bar').style.color=getComputedStyle($('bal')).color;
+$('life').textContent=S.status=='dead'?'DEAD. Balance reached zero.':'alive';
+$('tier').textContent=S.tier;$('tier').className='v '+S.tier;
+$('left').textContent=S.status=='dead'?'dead':(S.hours_left_at_burn>48?(S.hours_left_at_burn/24).toFixed(1)+' days':S.hours_left_at_burn+' h');
+$('burn').textContent=m(S.burn_per_hr);$('costs').textContent=m(S.costs);
+const pl=S.realized+S.unrealized;$('pl').textContent=m(pl);$('pl').className='v '+cl(pl);
+$('gen').textContent=S.genesis;$('born').textContent=S.born;$('upd').textContent=S.updated;$('cyc').textContent=S.cycles;
+let h='<tr><th>symbol<th>qty<th>entry<th>now<th>P/L</tr>';for(const[s,x]of Object.entries(S.positions)){const n=S.prices[s]||x.entry;h+=`<tr><td>${s}<td>${x.qty}<td>${x.entry.toFixed(2)}<td>${n.toFixed(2)}<td class="${cl(n-x.entry)}">${m((n-x.entry)*x.qty)}</tr>`}
+$('pos').innerHTML=Object.keys(S.positions).length?h:'<tr><td>none (holding cash)</tr>';
+$('th').innerHTML=S.thoughts.slice(0,12).map(t=>`<tr><td>${t.t.slice(5,16).replace('T',' ')}<td>${t.text}<td>-$${t.cost}</tr>`).join('');
+$('tr').innerHTML='<tr><th>time<th>side<th>sym<th>qty<th>px<th>P/L<th>why</tr>'+S.trades.slice().reverse().slice(0,25).map(t=>`<tr><td>${t.t.slice(5,16).replace('T',' ')}<td>${t.side}<td>${t.sym}<td>${t.qty}<td>${t.px.toFixed(2)}<td class="${cl(t.pl||0)}">${t.pl===undefined?'':m(t.pl)}<td>${t.why}</tr>`).join('');
+const c=$('c'),x=c.getContext('2d');c.width=c.clientWidth*2;c.height=320;const d=S.curve.map(a=>a[1]);
+if(d.length>1){const lo=Math.min(...d,0),hi=Math.max(...d,S.start);x.clearRect(0,0,c.width,c.height);x.strokeStyle='#7dffb2';x.lineWidth=3;x.beginPath();
+d.forEach((v,i)=>{const X=i/(d.length-1)*c.width,Y=c.height-(v-lo)/(hi-lo||1)*(c.height-10)-5;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();
+x.strokeStyle='#ff3355';x.setLineDash([6,6]);const Y0=c.height-(0-lo)/(hi-lo||1)*(c.height-10)-5;x.beginPath();x.moveTo(0,Y0);x.lineTo(c.width,Y0);x.stroke()}}
+go();setInterval(go,60000);
+</script></body></html>
