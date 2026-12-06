@@ -1,0 +1,25 @@
+/* Supernova visual layer */
+#fxbg{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.logo{background:linear-gradient(90deg,#ff3df2,#00e5ff,#ffe14d,#ff3df2);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:hue 6s linear infinite;filter:drop-shadow(0 0 8px #b14dff)}
+@keyframes hue{to{background-position:300% 0}}
+.panel,.node,.card{position:relative;transition:transform .2s,box-shadow .2s,border-color .2s}
+.panel::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,#b14dff,#00e5ff,transparent);background-size:200% 100%;animation:sweep 4s linear infinite;opacity:.8}
+@keyframes sweep{from{background-position:-100% 0}to{background-position:200% 0}}
+.panel:hover,.node:hover{box-shadow:0 0 22px #7a3dff55,inset 0 0 18px #7a3dff22;border-color:#7a3dff}
+h2{text-shadow:0 0 12px #ffe14d88}
+.up{text-shadow:0 0 10px #4dff9a88}.dn{text-shadow:0 0 10px #ff4d6a88}
+svg path{filter:drop-shadow(0 0 3px currentColor)}
+#ticker{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--ln);background:#0a0618;font-size:12px;padding:6px 0}
+#ticker div{display:inline-block;padding-left:100%;animation:tick 70s linear infinite}
+#ticker:hover div{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-100%)}}
+#ticker span{margin-right:34px}
+#hero{text-align:center;padding:26px 10px 6px}
+#hero .big{font-size:clamp(34px,8vw,68px);font-weight:800;letter-spacing:2px;text-shadow:0 0 24px currentColor}
+#hero .lbl{color:var(--mu);font-size:12px;letter-spacing:3px}
+#hero .sub{margin-top:6px;font-size:13px;color:var(--mu)}
+#hero .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+#hero .chip{border:1px solid var(--ln);background:#120a24cc;padding:6px 12px;font-size:12px;box-shadow:0 0 12px #7a3dff22}
+#hero .chip b{display:block;font-size:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
